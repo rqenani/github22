@@ -1,0 +1,1 @@
+Set DATA_DIR=/var/data and add a Disk mounted at /var/data. Build: npm install. Start: npm start. Health: /api/diag

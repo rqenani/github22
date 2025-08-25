@@ -1,0 +1,1 @@
+Set DATA_DIR=/app/data and mount a volume at /app/data. Build: npm install. Start: npm start. Health: /api/diag

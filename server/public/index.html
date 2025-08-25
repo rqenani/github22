@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bibloteka - Tregu i Librave</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%232563eb'/%3E%3Cpath d='M30 20 H70 V80 H30 Z' fill='%23ffffff'/%3E%3Cpath d='M40 30 H60' stroke='%232563eb' stroke-width='4'/%3E%3Cpath d='M40 45 H60' stroke='%232563eb' stroke-width='4'/%3E%3Cpath d='M40 60 H50' stroke='%232563eb' stroke-width='4'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background:#f8fafc; }
+    .ticker-wrap { overflow:hidden; background:#0f172a; color:#fff; }
+    .ticker-track { display:inline-block; white-space:nowrap; animation: ticker 28s linear infinite; padding:8px 0; }
+    @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+    .overlay { transition: opacity .25s ease; }
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7646609826897119" crossorigin="anonymous"></script>
+  <script>
+    // Nëse API është në domain tjetër, vendose këtu.
+    window.API_BASE = window.API_BASE || '';
+  </script>
+</head>
+<body class="text-gray-900">
+  <!-- Header -->
+  <header class="bg-white shadow sticky top-0 z-40">
+    <nav class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <a href="#" class="flex items-center gap-3" onclick="window.location.reload()">
+        <svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" rx="20" fill="#2563eb"></rect>
+          <path d="M30 20 H70 V80 H30 Z" fill="#ffffff"></path>
+          <path d="M40 30 H60" stroke="#2563eb" stroke-width="4"></path>
+          <path d="M40 45 H60" stroke="#2563eb" stroke-width="4"></path>
+          <path d="M40 60 H50" stroke="#2563eb" stroke-width="4"></path>
+        </svg>
+        <span class="text-2xl font-bold text-gray-800">Bibloteka</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <div id="apiDot" class="w-2 h-2 rounded-full bg-gray-300" title="API"></div>
+        <span id="offlineTag" class="hidden text-xs px-2 py-0.5 rounded bg-amber-500 text-white">OFFLINE</span>
+        <button id="btnQuickListing" class="bg-emerald-600 text-white px-3 py-2 rounded-lg font-semibold hover:bg-emerald-700 transition">Njoftim i shpejtë</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Ticker -->
+  <div class="ticker-wrap">
+    <div id="ticker" class="ticker-track"></div>
+  </div>
+
+  <!-- Main -->
+  <main class="max-w-6xl mx-auto p-4">
+    <div class="bg-white p-4 rounded-xl shadow mb-6">
+      <h2 class="text-2xl font-bold mb-3 text-center">Gjej librin ose listo një për shitje/blere</h2>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
+        <div class="md:col-span-2 relative">
+          <input id="q" class="w-full p-3 pl-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="Kërko titull, autor ...">
+        </div>
+        <button id="btnSearch" class="bg-blue-600 text-white px-4 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">Kërko</button>
+        <select id="filterSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+          <option value="all">Të gjithë (lokal)</option>
+          <option value="hasInventory">Ka gjendje</option>
+          <option value="hasListings">Ka njoftime</option>
+        </select>
+      </div>
+    </div>
+
+    <ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-6t+ed+2i-1n-4w" data-ad-client="ca-pub-7646609826897119" data-ad-slot="3924185480"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+
+    <div id="grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-5"></div>
+    <div id="noResults" class="hidden text-center py-16 text-gray-500">Nuk u gjet asnjë rezultat.</div>
+  </main>
+
+  <!-- Modal Book Detail / Listing -->
+  <div id="modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl p-6">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-2xl font-bold">Detajet e Librit</h3>
+        <button id="closeModal" class="text-2xl text-gray-500 hover:text-gray-800">&times;</button>
+      </div>
+      <div id="bookDetail" class="space-y-3"></div>
+      <div class="border-t pt-3 mt-3 text-right">
+        <button id="btnOpenListing" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold">Shto Njoftim</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal New Listing (manual allowed) -->
+  <div id="listingModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg p-6">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-2xl font-bold">Shto Njoftim</h3>
+        <button id="closeListingModal" class="text-2xl text-gray-500 hover:text-gray-800">&times;</button>
+      </div>
+      <div id="chosen" class="text-sm text-gray-600 mb-3"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="col-span-2"><label class="text-sm">Titulli (nëse s’ke zgjedhur libër)</label><input id="manualTitle" class="w-full border rounded p-2" placeholder="p.sh. Alkimisti"></div>
+        <div class="col-span-2"><label class="text-sm">Autori</label><input id="manualAuthor" class="w-full border rounded p-2" placeholder="Paulo Coelho"></div>
+        <div class="col-span-2"><label class="text-sm">Kopertina (URL)</label><input id="manualCover" class="w-full border rounded p-2" placeholder="https://…"></div>
+        <div class="col-span-2">
+          <label class="text-sm">Tipi</label>
+          <select id="listingType" class="w-full border rounded p-2">
+            <option value="sell">Shitje</option>
+            <option value="rent">Qera</option>
+            <option value="digital">Dixhital</option>
+            <option value="buy">Kërkesë blerjeje</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm">Çmimi (Lekë)</label>
+          <input id="listingPrice" type="number" class="w-full border rounded p-2" placeholder="p.sh. 1500"/>
+        </div>
+        <div>
+          <label class="text-sm">Gjendja</label>
+          <select id="listingCondition" class="w-full border rounded p-2">
+            <option value="">—</option>
+            <option value="new">Si i ri</option>
+            <option value="good">I mirëmbajtur</option>
+            <option value="used">Me shenja përdorimi</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="text-sm">Emri</label>
+          <input id="sellerName" class="w-full border rounded p-2" placeholder="Emri"/>
+        </div>
+        <div>
+          <label class="text-sm">Telefon</label>
+          <input id="sellerPhone" class="w-full border rounded p-2" placeholder="069…"/>
+        </div>
+        <div>
+          <label class="text-sm">Email</label>
+          <input id="sellerEmail" class="w-full border rounded p-2" placeholder="email@…"/>
+        </div>
+        <div class="col-span-2">
+          <button id="submitListing" class="w-full bg-green-600 text-white rounded-lg px-4 py-2 font-semibold">Publiko</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+
+  <ins class="adsbygoogle" style="display:block" data-ad-format="autorelaxed" data-ad-client="ca-pub-7646609826897119" data-ad-slot="6550348828"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</body>
+</html>
